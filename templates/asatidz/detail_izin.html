@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detail Izin | PeTIK Izin</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#082F66;--navy-2:#0a3d82;--teal:#00C2CB;--ink:#0f1b2d;--muted:#6b7a90;
+    --line:rgba(8,47,102,.10);--bg:#f4f7fb;--card:#fff;--green:#1b7a43;--red:#b3261e;
+    --shadow:0 20px 60px rgba(8,47,102,.16)}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .topbar{background:var(--navy);color:#fff;padding:0 clamp(1rem,4vw,2.5rem);height:72px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+  .tb-logo{height:54px;display:inline-flex;align-items:center;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}.tb-logo img{height:100%;width:auto;object-fit:contain}
+  .tb-logout{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 14px;border-radius:10px;font-size:.8rem;font-weight:600;text-decoration:none}
+  .wrap{max-width:640px;margin:0 auto;padding:clamp(1.4rem,4vw,2.5rem)}
+  .back{display:inline-flex;gap:7px;color:var(--muted);font-size:.85rem;font-weight:600;text-decoration:none;margin-bottom:1.2rem}
+  .card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line);padding:26px;animation:rise .6s both}
+  .top{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+  .avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#082F66,#0a3d82);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem}
+  .name{font-size:1.3rem;font-weight:800}.sub{font-size:.8rem;color:var(--muted)}
+  .info{display:grid;gap:14px}
+  .info-row{display:flex;justify-content:space-between;gap:16px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+  .info-row:last-child{border-bottom:none;padding-bottom:0}
+  .info-label{font-size:.78rem;color:var(--muted);font-weight:600}
+  .info-value{font-size:.9rem;font-weight:700;text-align:right}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+  @keyframes pageIn{from{opacity:0}to{opacity:1}}
+  body{animation:pageIn .4s ease both}
+
+  .app-footer{margin-top:auto;padding:1.4rem clamp(1rem,4vw,2.5rem);text-align:center;
+    font-size:.76rem;color:var(--muted);border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .app-footer b{color:var(--navy)}
+  .app-footer .foot-sep{opacity:.4}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  @media(max-width:600px){.app-footer .foot-sep{display:none}.app-footer{flex-direction:column;gap:3px}}
+  /* OVERFLOW-GUARD: cegah geser samping di HP */
+  html,body{max-width:100vw;overflow-x:hidden}
+  img{max-width:100%;height:auto}
+
+  /* === PENGAMAN ANTI-OVERFLOW MOBILE === */
+  html,body{max-width:100%;overflow-x:hidden}
+  *{max-width:100%}
+  img,svg,video,canvas{max-width:100%;height:auto}
+  table{max-width:100%}
+  .wrap,.container,.content{width:100%;box-sizing:border-box}
+  @media(max-width:480px){
+    .topbar{padding-left:14px;padding-right:14px}
+    .tb-logo{height:44px}
+    .tb-label,.tb-brand span{font-size:.9rem}
+    .wrap{padding-left:14px;padding-right:14px}
+    h1{word-break:break-word}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="tb-logo"><img src="{{ url_for('static', filename='img/logo-ybm-white.png') }}" alt="PeTIK"></div>
+  <a href="{{ url_for('logout') }}" class="tb-logout">Keluar</a>
+</div>
+<div class="wrap">
+  <a href="{{ url_for('asatidz_dashboard') }}" class="back">← Kembali</a>
+  <div class="card">
+    <div class="top">
+      <div class="avatar">{{ (izin.nama_mahasantri.split()[0][0] ~ (izin.nama_mahasantri.split()[1][0] if izin.nama_mahasantri.split()|length > 1 else ''))|upper }}</div>
+      <div><div class="name">{{ izin.nama_mahasantri }}</div><div class="sub">Kamar {{ izin.kamar or '-' }} · {{ izin.nis_nip or '-' }}</div></div>
+    </div>
+    <div class="info">
+      <div class="info-row"><span class="info-label">Kode Izin</span><span class="info-value">{{ izin.kode_izin }}</span></div>
+      <div class="info-row"><span class="info-label">No. HP</span><span class="info-value">{{ izin.no_hp or '-' }}</span></div>
+      <div class="info-row"><span class="info-label">Tujuan</span><span class="info-value">{{ izin.tujuan }}</span></div>
+      <div class="info-row"><span class="info-label">Keperluan</span><span class="info-value">{{ izin.keperluan }}</span></div>
+      <div class="info-row"><span class="info-label">Keluar</span><span class="info-value">{{ izin.tanggal_keluar }} {{ izin.jam_keluar }}</span></div>
+      <div class="info-row"><span class="info-label">Kembali</span><span class="info-value">{{ izin.tanggal_kembali }} {{ izin.jam_kembali }}</span></div>
+      <div class="info-row"><span class="info-label">Status</span><span class="info-value">{{ izin.status|capitalize }}</span></div>
+      {% if izin.catatan_asatidz %}<div class="info-row"><span class="info-label">Catatan</span><span class="info-value">{{ izin.catatan_asatidz }}</span></div>{% endif %}
+    </div>
+  </div>
+</div>
+<footer class="app-footer">
+  <span><b>PeTIK Jombang</b> &middot; Yayasan Baitul Maal PLN</span>
+  <span class="foot-sep">|</span>
+  <span><b style="color:var(--teal,#00C2CB)">PeTIK Izin</b> — Sistem Perizinan Pondok</span>
+</footer>
+</body>
+</html>

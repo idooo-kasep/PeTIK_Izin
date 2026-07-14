@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PeTIK Izin — Masuk</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#082F66; --navy-2:#0a3d82; --teal:#00C2CB; --yellow:#FFDE59;
+    --ink:#0f1b2d; --muted:#6b7a90; --line:rgba(8,47,102,.10);
+    --bg:#f4f7fb; --card:#ffffff;
+    --shadow:0 24px 70px rgba(8,47,102,.18);
+    --shadow-sm:0 4px 18px rgba(8,47,102,.08);
+    --radius:22px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);
+    min-height:100vh;display:flex;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== LEFT PANEL ===== */
+  .left{
+    flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;
+    justify-content:center;padding:clamp(2rem,5vw,4.5rem);
+    background:linear-gradient(150deg,#082F66 0%,#0a3d82 55%,#06255a 100%);color:#fff;
+  }
+  .left::before{
+    content:'';position:absolute;inset:0;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 80% at 30% 40%,#000,transparent 75%);
+            mask-image:radial-gradient(ellipse 80% 80% at 30% 40%,#000,transparent 75%);
+  }
+  .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:float 14s ease-in-out infinite}
+  .blob.a{width:380px;height:380px;background:#00C2CB;top:-90px;right:-80px}
+  .blob.b{width:300px;height:300px;background:#FFDE59;bottom:-100px;left:-60px;opacity:.28;animation-delay:-5s}
+  @keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-26px)}}
+
+  .left-inner{position:relative;z-index:2;max-width:520px;animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+  .brand-logo{
+    height:148px;width:auto;max-width:600px;margin-bottom:2rem;
+    display:inline-flex;align-items:center;
+    animation:logoIn 1s cubic-bezier(.2,.7,.2,1) both, logoFloat 5s ease-in-out 1s infinite;
+    filter:drop-shadow(0 8px 28px rgba(0,0,0,.4));
+  }
+  .brand-logo img{height:100%;width:auto;max-width:100%;object-fit:contain}
+  .brand-logo .fallback{
+    font-weight:800;font-size:1.4rem;color:#fff;letter-spacing:-.02em
+  }
+  @keyframes logoIn{
+    from{opacity:0;transform:translateY(-18px) scale(.9)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+  }
+  @keyframes logoFloat{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-12px)}
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;background:rgba(255,222,89,.14);
+    border:1px solid rgba(255,222,89,.35);color:var(--yellow);
+    padding:7px 16px;border-radius:50px;font-size:.72rem;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.6rem;
+  }
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--yellow);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .left h1{font-size:clamp(2.2rem,4.5vw,3.4rem);line-height:1.05;letter-spacing:-.03em;font-weight:800;margin-bottom:1.1rem}
+  .left h1 .hl{color:var(--yellow)}
+  .left p.sub{font-size:1rem;line-height:1.7;color:rgba(255,255,255,.78);max-width:430px;margin-bottom:2.4rem}
+  .features{display:flex;flex-direction:column;gap:1rem}
+  .feature{display:flex;align-items:center;gap:14px;animation:rise .8s both}
+  .feature:nth-child(1){animation-delay:.15s}
+  .feature:nth-child(2){animation-delay:.25s}
+  .feature:nth-child(3){animation-delay:.35s}
+  .feature .ic{
+    width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;
+    font-size:1.15rem;flex-shrink:0
+  }
+  .feature .ft{font-weight:700;font-size:.92rem}
+  .feature .fd{font-size:.78rem;color:rgba(255,255,255,.6)}
+
+  /* ===== RIGHT PANEL ===== */
+  .right{
+    width:min(560px,46vw);background:var(--card);display:flex;flex-direction:column;
+    justify-content:center;padding:clamp(2rem,4vw,3.5rem);position:relative
+  }
+  .right-inner{width:100%;max-width:400px;margin:0 auto;animation:rise .7s .1s both}
+  .r-logo{height:84px;width:auto;max-width:360px;margin-bottom:1.6rem;
+    display:inline-flex;align-items:center;
+    animation:logoIn 1s cubic-bezier(.2,.7,.2,1) both, logoFloat 5s ease-in-out 1s infinite}
+  .r-logo img{height:100%;width:auto;max-width:100%;object-fit:contain}
+  .r-logo .fallback{color:var(--navy);font-weight:800;font-size:1rem}
+  .greet-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:linear-gradient(135deg,rgba(0,194,203,.10),rgba(255,222,89,.10));
+    border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:1.2rem;
+    animation:rise .6s .15s both}
+  .greet-bar #greetText{font-size:.85rem;font-weight:700;color:var(--navy)}
+  .greet-clock{font-size:.85rem;font-weight:700;color:var(--teal);
+    font-variant-numeric:tabular-nums;letter-spacing:.04em;
+    background:#fff;padding:4px 12px;border-radius:20px;border:1px solid var(--line)}
+  .right h2{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.4rem}
+  .right .lead{font-size:.9rem;color:var(--muted);margin-bottom:1.8rem}
+
+  /* Flash */
+  .flash{padding:13px 16px;border-radius:13px;font-size:.85rem;font-weight:600;margin-bottom:1.2rem;
+    display:flex;align-items:center;gap:10px;animation:rise .4s both}
+  .flash.danger{background:#fdeaea;color:#b3261e;border:1px solid #f6c9c5}
+  .flash.warning{background:#fff6e5;color:#9a6b00;border:1px solid #ffe3a3}
+  .flash.success{background:#e8f7ee;color:#1b7a43;border:1px solid #bce7cc}
+  .flash.info{background:#e9f1fd;color:#1f5bb5;border:1px solid #c4d9f5}
+
+  /* Steps */
+  .step{display:none}
+  .step.active{display:block;animation:slideIn .45s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+
+  .step-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--teal);margin-bottom:.9rem;display:flex;align-items:center;gap:8px}
+  .step-label::before{content:'';width:22px;height:2px;background:var(--teal);border-radius:2px}
+
+  /* Role cards */
+  .roles{display:grid;gap:12px}
+  .role-card{
+    display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;
+    border:1.6px solid var(--line);background:#fbfcfe;cursor:pointer;text-align:left;
+    transition:all .25s cubic-bezier(.2,.7,.2,1);font-family:inherit;width:100%;
+    animation:rise .5s both
+  }
+  .role-card:nth-child(1){animation-delay:.05s}
+  .role-card:nth-child(2){animation-delay:.12s}
+  .role-card:nth-child(3){animation-delay:.19s}
+  .role-card:hover{border-color:var(--teal);transform:translateY(-3px);box-shadow:var(--shadow-sm);background:#fff}
+  .role-ic{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+    font-size:1.5rem;flex-shrink:0;color:#fff}
+  .role-ic.m{background:linear-gradient(135deg,#082F66,#0a3d82)}
+  .role-ic.a{background:linear-gradient(135deg,#d99a00,#ffce3a);color:#5a4500}
+  .role-ic.s{background:linear-gradient(135deg,#00a0a8,#00C2CB)}
+  .role-meta{flex:1}
+  .role-name{font-weight:700;font-size:1rem}
+  .role-desc{font-size:.78rem;color:var(--muted);margin-top:1px}
+  .role-arrow{color:var(--muted);font-size:1.2rem;transition:transform .25s}
+  .role-card:hover .role-arrow{transform:translateX(4px);color:var(--teal)}
+
+  /* Back */
+  .back-btn{display:inline-flex;align-items:center;gap:7px;background:none;border:none;
+    color:var(--muted);font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer;
+    padding:6px 0;margin-bottom:1rem;transition:color .2s}
+  .back-btn:hover{color:var(--navy)}
+
+  .picked-role{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;
+    background:#f4f7fb;border:1px solid var(--line);margin-bottom:1.3rem}
+  .picked-role .pr-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;
+    justify-content:center;font-size:1.15rem;color:#fff}
+  .picked-role .pr-name{font-weight:700;font-size:.9rem}
+  .picked-role .pr-desc{font-size:.74rem;color:var(--muted)}
+
+  /* User list */
+  .user-list{display:grid;gap:10px;max-height:340px;overflow-y:auto;padding:2px}
+  .user-list::-webkit-scrollbar{width:5px}
+  .user-list::-webkit-scrollbar-thumb{background:var(--teal);border-radius:3px}
+  .user-card{
+    display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:14px;
+    border:1.6px solid var(--line);background:#fbfcfe;cursor:pointer;text-align:left;
+    transition:all .22s;font-family:inherit;width:100%;animation:rise .4s both
+  }
+  .user-card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow-sm);background:#fff}
+  .user-card.selected{border-color:var(--teal);background:#eafcfd;box-shadow:0 0 0 3px rgba(0,194,203,.12)}
+  .avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:1rem;color:#fff;flex-shrink:0;
+    background:linear-gradient(135deg,#082F66,#0a3d82)}
+  .user-info{flex:1;min-width:0}
+  .user-name{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .user-sub{font-size:.74rem;color:var(--muted)}
+  .user-go{color:var(--teal);font-size:1.1rem;opacity:0;transition:all .2s}
+  .user-card:hover .user-go{opacity:1;transform:translateX(3px)}
+
+  /* loading / empty */
+  .state{text-align:center;padding:2.4rem 1rem;color:var(--muted)}
+  .spinner{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--teal);
+    border-radius:50%;margin:0 auto 1rem;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Password form */
+  .field{margin-bottom:1.1rem}
+  .field label{display:block;font-size:.74rem;font-weight:700;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--ink);margin-bottom:.5rem}
+  .input-wrap{position:relative}
+  .input-wrap .ic{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1rem}
+  .field input{
+    width:100%;padding:14px 46px 14px 44px;border:1.6px solid var(--line);border-radius:13px;
+    font-family:inherit;font-size:.92rem;color:var(--ink);background:#fbfcfe;transition:all .2s;outline:none
+  }
+  .field input:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(0,194,203,.12)}
+  .toggle-pw{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;
+    cursor:pointer;color:var(--muted);font-size:1.05rem;padding:4px}
+  .btn{
+    width:100%;padding:15px;border:none;border-radius:13px;font-family:inherit;font-size:.95rem;
+    font-weight:700;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:9px
+  }
+  .btn-primary{background:linear-gradient(135deg,#082F66,#0a3d82);color:#fff;box-shadow:0 8px 24px rgba(8,47,102,.28)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(8,47,102,.36)}
+  .btn-primary:active{transform:translateY(0)}
+
+  .foot{margin-top:2rem;text-align:center;font-size:.74rem;color:var(--muted);line-height:1.6}
+  .foot b{color:var(--navy)}
+
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+  @media(max-width:900px){
+    body{flex-direction:column}
+    .left{min-height:auto;padding:2.5rem 1.8rem}
+    .left .features{display:none}
+    .right{width:100%}
+  }
+
+  @keyframes pageIn{from{opacity:0}to{opacity:1}}
+  body{animation:pageIn .4s ease both}
+  /* OVERFLOW-GUARD: cegah geser samping di HP */
+  html,body{max-width:100vw;overflow-x:hidden}
+  img{max-width:100%;height:auto}
+
+  /* === PENGAMAN ANTI-OVERFLOW MOBILE === */
+  html,body{max-width:100%;overflow-x:hidden}
+  *{max-width:100%}
+  img,svg,video,canvas{max-width:100%;height:auto}
+  table{max-width:100%}
+  .wrap,.container,.content{width:100%;box-sizing:border-box}
+  @media(max-width:480px){
+    .topbar{padding-left:14px;padding-right:14px}
+    .tb-logo{height:42px;padding:6px 12px}
+    .tb-label,.tb-brand span{font-size:.9rem}
+    .wrap{padding-left:14px;padding-right:14px}
+    h1{word-break:break-word}
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="left">
+  <span class="blob a"></span><span class="blob b"></span>
+  <div class="left-inner">
+    <div class="brand-logo">
+      <img src="{{ url_for('static', filename='img/logo-ybm-white.png') }}" alt="YBM PLN PeTIK"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <div class="fallback" style="display:none">YBM PLN PeTIK</div>
+    </div>
+    <div class="badge"><span class="dot"></span> PeTIK Izin · Sistem Digital Pesantren</div>
+    <h1><span class="hl">PeTIK Izin</span><br>Perizinan Pondok Modern</h1>
+    <p class="sub">Platform digital terpadu untuk mengelola izin keluar masuk mahasantri PeTIK Jombang secara transparan, cepat, dan terverifikasi.</p>
+    <div class="features">
+      <div class="feature"><div class="ic">📱</div><div><div class="ft">Ajukan Izin Digital</div><div class="fd">Mahasantri mengajukan izin kapan saja</div></div></div>
+      <div class="feature"><div class="ic">✅</div><div><div class="ft">Persetujuan Real-time</div><div class="fd">Asatidz menyetujui atau menolak langsung</div></div></div>
+      <div class="feature"><div class="ic">🔳</div><div><div class="ft">Verifikasi Gerbang</div><div class="fd">Satpam mencatat keluar & kembali</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+  <div class="right-inner">
+    <div class="r-logo">
+      <img src="{{ url_for('static', filename='img/logo-ybm.png') }}" alt="logo"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <div class="fallback" style="display:none">YBM</div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">
+          <span>{{ '⚠️' if category in ['danger','warning'] else 'ℹ️' if category=='info' else '✅' }}</span>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <!-- STEP 1: PILIH ROLE -->
+    <div class="step active" id="step-role">
+      <div class="greet-bar">
+        <span id="greetText">Selamat datang</span>
+        <span class="greet-clock" id="liveClock">--:--:--</span>
+      </div>
+      <h2>Masuk ke Sistem</h2>
+      <p class="lead">Pilih peran Anda untuk melanjutkan.</p>
+      <div class="step-label">Pilih Peran</div>
+      <div class="roles">
+        <button class="role-card" onclick="pickRole('mahasantri')">
+          <div class="role-ic m">🎓</div>
+          <div class="role-meta"><div class="role-name">Mahasantri</div><div class="role-desc">Ajukan izin keluar — masuk cepat</div></div>
+          <div class="role-arrow">→</div>
+        </button>
+        <button class="role-card" onclick="pickRole('asatidz')">
+          <div class="role-ic a">👳</div>
+          <div class="role-meta"><div class="role-name">Asatidz</div><div class="role-desc">Setujui permohonan — pakai password</div></div>
+          <div class="role-arrow">→</div>
+        </button>
+        <button class="role-card" onclick="pickRole('satpam')">
+          <div class="role-ic s">🛡️</div>
+          <div class="role-meta"><div class="role-name">Satpam</div><div class="role-desc">Verifikasi di gerbang — masuk cepat</div></div>
+          <div class="role-arrow">→</div>
+        </button>
+        <button class="role-card" onclick="pickRole('admin')">
+          <div class="role-ic a" style="background:linear-gradient(135deg,#5a6070,#2d3561)">🛠️</div>
+          <div class="role-meta"><div class="role-name">Admin</div><div class="role-desc">Kelola pengguna — pakai password</div></div>
+          <div class="role-arrow">→</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: PILIH NAMA -->
+    <div class="step" id="step-user">
+      <button class="back-btn" onclick="goBack()">← Kembali pilih peran</button>
+      <div class="picked-role" id="pickedRole"></div>
+      <div class="step-label" id="userStepLabel">Pilih Nama Anda</div>
+      <div id="userListWrap">
+        <div class="state"><div class="spinner"></div>Memuat daftar...</div>
+      </div>
+    </div>
+
+    <!-- STEP 3: PASSWORD (asatidz) -->
+    <div class="step" id="step-pw">
+      <button class="back-btn" onclick="backToUsers()">← Kembali pilih nama</button>
+      <div class="picked-role" id="pickedUser"></div>
+      <div class="step-label">Masukkan Password</div>
+      <form method="POST" action="{{ url_for('login_asatidz') }}" id="pwForm">
+        <input type="hidden" name="user_id" id="pwUserId">
+        <div class="field">
+          <label for="pw">Password</label>
+          <div class="input-wrap">
+            <span class="ic">🔒</span>
+            <input type="password" name="password" id="pw" placeholder="Masukkan password" required autocomplete="current-password">
+            <button type="button" class="toggle-pw" onclick="togglePw()">👁️</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Masuk ke Sistem →</button>
+      </form>
+    </div>
+
+    <div class="foot">
+      <b style="color:var(--teal)">PeTIK Izin</b> — Sistem Perizinan Pondok<br>
+      <b>PeTIK Jombang</b> · Yayasan Baitul Maal PLN<br>
+      <a href="{{ url_for('tentang') }}" style="color:var(--teal);text-decoration:none;font-weight:600;font-size:.78rem;display:inline-block;margin-top:6px">ℹ️ Tentang Sistem</a>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden forms for quick login -->
+<form method="POST" action="{{ url_for('login_quick') }}" id="quickForm" style="display:none">
+  <input type="hidden" name="user_id" id="quickUserId">
+</form>
+
+<script>
+  const ROLES = {
+    mahasantri:{name:'Mahasantri',desc:'Ajukan izin keluar',ic:'🎓',cls:'m',quick:true},
+    asatidz:   {name:'Asatidz',   desc:'Setujui permohonan',ic:'👳',cls:'a',quick:false},
+    satpam:    {name:'Satpam',    desc:'Verifikasi di gerbang',ic:'🛡️',cls:'s',quick:true},
+    admin:     {name:'Admin',     desc:'Kelola pengguna sistem',ic:'🛠️',cls:'a',quick:false}
+  };
+  let currentRole = null;
+
+  function show(stepId){
+    document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+    document.getElementById(stepId).classList.add('active');
+  }
+
+  function pickRole(role){
+    currentRole = role;
+    const r = ROLES[role];
+    document.getElementById('pickedRole').innerHTML =
+      `<div class="pr-ic ${r.cls}" style="background:var(--navy)">${r.ic}</div>
+       <div><div class="pr-name">${r.name}</div><div class="pr-desc">${r.quick?'Klik nama untuk langsung masuk':'Pilih nama lalu masukkan password'}</div></div>`;
+    document.getElementById('pickedRole').querySelector('.pr-ic').style.background =
+      role==='asatidz'?'linear-gradient(135deg,#d99a00,#ffce3a)':role==='satpam'?'linear-gradient(135deg,#00a0a8,#00C2CB)':'linear-gradient(135deg,#082F66,#0a3d82)';
+    show('step-user');
+    loadUsers(role);
+  }
+
+  function goBack(){ currentRole=null; show('step-role'); }
+  function backToUsers(){ show('step-user'); }
+
+  function initials(name){
+    const p = name.trim().split(/\s+/);
+    return ((p[0]?.[0]||'')+(p[1]?.[0]||p[0]?.[1]||'')).toUpperCase();
+  }
+
+  async function loadUsers(role){
+    const wrap = document.getElementById('userListWrap');
+    wrap.innerHTML = '<div class="state"><div class="spinner"></div>Memuat daftar...</div>';
+    try{
+      const res = await fetch('/api/users/'+role);
+      const json = await res.json();
+      if(!json.success){ wrap.innerHTML = `<div class="state">⚠️ ${json.message||'Gagal memuat'}</div>`; return; }
+      if(!json.data.length){ wrap.innerHTML = '<div class="state">Belum ada akun terdaftar.</div>'; return; }
+
+      const quick = ROLES[role].quick;
+      let html = '<div class="user-list">';
+      json.data.forEach((u,i)=>{
+        const sub = u.kamar ? ('Kamar '+u.kamar) : (u.nis_nip||'—');
+        html += `<button class="user-card" style="animation-delay:${i*.05}s"
+                    onclick="pickUser(${u.id}, ${JSON.stringify(u.nama).replace(/"/g,'&quot;')}, '${sub.replace(/'/g,"")}', ${quick})">
+                   <div class="avatar">${initials(u.nama)}</div>
+                   <div class="user-info"><div class="user-name">${u.nama}</div><div class="user-sub">${sub}</div></div>
+                   <div class="user-go">${quick?'→':'🔒'}</div>
+                 </button>`;
+      });
+      html += '</div>';
+      wrap.innerHTML = html;
+    }catch(e){
+      wrap.innerHTML = '<div class="state">⚠️ Gagal terhubung. Pastikan server & MySQL aktif.</div>';
+    }
+  }
+
+  function pickUser(id, nama, sub, quick){
+    if(quick){
+      // Login cepat — langsung submit
+      document.getElementById('quickUserId').value = id;
+      document.getElementById('quickForm').submit();
+    }else{
+      // Asatidz — minta password
+      document.getElementById('pwUserId').value = id;
+      document.getElementById('pickedUser').innerHTML =
+        `<div class="pr-ic" style="background:linear-gradient(135deg,#d99a00,#ffce3a);color:#5a4500;font-weight:800">${initials(nama)}</div>
+         <div><div class="pr-name">${nama}</div><div class="pr-desc">${sub}</div></div>`;
+      show('step-pw');
+      setTimeout(()=>document.getElementById('pw').focus(),300);
+    }
+  }
+
+  function togglePw(){
+    const i = document.getElementById('pw');
+    i.type = i.type==='password'?'text':'password';
+  }
+
+  // ===== JAM DIGITAL & SALAM DINAMIS =====
+  function updateClock(){
+    const now = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    const jam = now.getHours();
+
+    const clock = document.getElementById('liveClock');
+    if(clock) clock.textContent = `${pad(jam)}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+    const greet = document.getElementById('greetText');
+    if(greet){
+      let salam, ikon;
+      if(jam >= 4 && jam < 11){ salam = 'Selamat Pagi'; ikon = '🌅'; }
+      else if(jam >= 11 && jam < 15){ salam = 'Selamat Siang'; ikon = '☀️'; }
+      else if(jam >= 15 && jam < 18){ salam = 'Selamat Sore'; ikon = '🌤️'; }
+      else { salam = 'Selamat Malam'; ikon = '🌙'; }
+      greet.textContent = `${ikon} ${salam}`;
+    }
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ===== EFEK PARALLAX HALUS (geser blob via posisi, tidak bentrok animasi) =====
+  document.addEventListener('mousemove', (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 24;
+    const y = (e.clientY / window.innerHeight - 0.5) * 24;
+    const a = document.querySelector('.blob.a');
+    const b = document.querySelector('.blob.b');
+    if(a){ a.style.marginLeft = x+'px'; a.style.marginTop = y+'px'; }
+    if(b){ b.style.marginLeft = (-x)+'px'; b.style.marginTop = (-y)+'px'; }
+  });
+
+  // ===== NAVIGASI KEYBOARD (tekan angka 1-4 untuk pilih peran) =====
+  document.addEventListener('keydown', (e) => {
+    const roleStep = document.getElementById('step-role');
+    if(!roleStep.classList.contains('active')) return;
+    const map = {'1':'mahasantri','2':'asatidz','3':'satpam','4':'admin'};
+    if(map[e.key]) pickRole(map[e.key]);
+  });
+</script>
+</body>
+</html>

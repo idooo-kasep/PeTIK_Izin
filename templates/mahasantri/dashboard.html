@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beranda | PeTIK Izin</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#082F66;--navy-2:#0a3d82;--teal:#00C2CB;--yellow:#FFDE59;
+    --ink:#0f1b2d;--muted:#6b7a90;--line:rgba(8,47,102,.10);--bg:#f4f7fb;--card:#fff;
+    --green:#1b7a43;--green-bg:#e8f7ee;--red:#b3261e;--amber:#9a6b00;
+    --shadow-sm:0 4px 18px rgba(8,47,102,.08);--shadow:0 20px 60px rgba(8,47,102,.16);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+  .topbar{background:var(--navy);color:#fff;padding:0 clamp(1rem,4vw,2.5rem);height:72px;
+    display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+  .tb-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.02rem}
+  .tb-logo{height:54px;display:inline-flex;align-items:center;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}
+  .tb-logo img{height:100%;width:auto;object-fit:contain}
+  .tb-logo .fb{color:#fff;font-weight:800;font-size:.9rem}
+  .tb-right{display:flex;align-items:center;gap:14px}
+  .tb-user{text-align:right;font-size:.8rem}
+  .tb-user b{display:block;font-size:.88rem}
+  .tb-user span{color:rgba(255,255,255,.6);font-size:.72rem}
+  .tb-logout{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;
+    padding:8px 14px;border-radius:10px;font-family:inherit;font-size:.8rem;font-weight:600;text-decoration:none;transition:.2s}
+  .tb-logout:hover{background:rgba(255,255,255,.22)}
+
+  .wrap{max-width:1000px;margin:0 auto;padding:clamp(1.4rem,4vw,2.5rem)}
+
+  /* Hero greeting */
+  .hero{background:linear-gradient(135deg,#082F66,#0a3d82);border-radius:22px;padding:clamp(1.6rem,4vw,2.4rem);
+    color:#fff;box-shadow:var(--shadow);margin-bottom:1.6rem;position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;animation:rise .6s both}
+  .hero::after{content:'';position:absolute;width:260px;height:260px;border-radius:50%;
+    background:rgba(0,194,203,.25);filter:blur(54px);top:-90px;right:-50px;pointer-events:none;z-index:0}
+  .hero-left{position:relative;display:flex;align-items:center;gap:18px}
+  .hero-avatar{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.18);
+    border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;
+    font-size:1.4rem;font-weight:800;flex-shrink:0}
+  .hero h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+  .hero p{font-size:.85rem;color:rgba(255,255,255,.72);margin-top:3px}
+  .hero-btn{position:relative;z-index:2;background:var(--yellow);color:var(--navy);padding:14px 24px;border-radius:13px;
+    font-weight:800;font-size:.9rem;text-decoration:none;transition:.25s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .hero-btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(255,222,89,.4)}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:1.8rem}
+  .stat{background:var(--card);border-radius:18px;padding:20px;box-shadow:var(--shadow-sm);
+    border:1px solid var(--line);animation:rise .6s both}
+  .stat:nth-child(1){animation-delay:.05s}.stat:nth-child(2){animation-delay:.12s}.stat:nth-child(3){animation-delay:.19s}
+  .stat-ic{font-size:1.4rem;margin-bottom:8px}
+  .stat-num{font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .stat-label{font-size:.78rem;color:var(--muted);margin-top:4px;font-weight:600}
+  .stat.total .stat-num{color:var(--navy)}
+  .stat.wait .stat-num{color:var(--amber)}
+  .stat.ok .stat-num{color:var(--green)}
+
+  .section-title{font-size:1.05rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;gap:9px}
+  .list{display:grid;gap:12px}
+  .izin-card{background:var(--card);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-sm);
+    border:1px solid var(--line);transition:.25s;animation:rise .5s both;text-decoration:none;color:inherit;display:block}
+  .izin-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .izin-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .izin-tujuan{font-weight:700;font-size:1rem}
+  .izin-kode{font-size:.72rem;color:var(--muted);font-family:monospace;letter-spacing:.03em}
+  .izin-meta{font-size:.8rem;color:var(--muted)}
+  .izin-meta b{color:var(--ink)}
+  .pill{font-size:.7rem;font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap}
+  .pill.menunggu{background:#fff6e5;color:var(--amber)}
+  .pill.disetujui{background:var(--green-bg);color:var(--green)}
+  .pill.ditolak{background:#fdeaea;color:var(--red)}
+  .pill.sudah_kembali{background:#e9f1fd;color:var(--navy-2)}
+  .empty{text-align:center;padding:3rem 1rem;color:var(--muted);background:var(--card);border-radius:16px;border:1px dashed var(--line)}
+
+  .flash-wrap{position:fixed;top:78px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px}
+  .flash{padding:13px 18px;border-radius:13px;font-size:.85rem;font-weight:600;box-shadow:var(--shadow);animation:slideFlash .4s both;max-width:360px}
+  .flash.success{background:var(--green-bg);color:var(--green);border:1px solid #bce7cc}
+  .flash.danger{background:#fdeaea;color:var(--red);border:1px solid #f6c9c5}
+  .flash.warning{background:#fff6e5;color:var(--amber);border:1px solid #ffe3a3}
+  .flash.info{background:#e9f1fd;color:#1f5bb5;border:1px solid #c4d9f5}
+  @keyframes slideFlash{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:600px){
+    .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+    .stat{padding:14px 8px;text-align:center}
+    .stat .stat-num{font-size:1.5rem}
+    .stat .stat-label,.stat-label{font-size:.66rem;line-height:1.2}
+    .stat .stat-icon,.stat-icon{font-size:1.2rem}
+    .hero{flex-direction:column;align-items:stretch;text-align:left}
+    .hero-left{flex-direction:row}
+    .hero-btn{width:100%;justify-content:center;margin-top:6px;min-height:48px;font-size:.95rem}
+    .topbar{padding:0 1rem}
+    .tb-user span{display:none}
+    .hero h1{font-size:1.25rem}
+    .wrap{padding:1.1rem}
+    table{font-size:.82rem}
+    .hist-card{padding:12px}
+  }
+
+  @keyframes pageIn{from{opacity:0}to{opacity:1}}
+  body{animation:pageIn .4s ease both}
+
+  .app-footer{margin-top:auto;padding:1.4rem clamp(1rem,4vw,2.5rem);text-align:center;
+    font-size:.76rem;color:var(--muted);border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .app-footer b{color:var(--navy)}
+  .app-footer .foot-sep{opacity:.4}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  @media(max-width:600px){.app-footer .foot-sep{display:none}.app-footer{flex-direction:column;gap:3px}}
+  .empty-ic{font-size:3rem;margin-bottom:.6rem;animation:bobble 2.5s ease-in-out infinite}
+  .empty-title{font-size:1.05rem;font-weight:800;color:var(--ink);margin-bottom:.3rem}
+  .empty-desc{font-size:.85rem;color:var(--muted);max-width:340px;margin:0 auto;line-height:1.5}
+  @keyframes bobble{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  .flash{position:relative;overflow:hidden;padding-left:44px!important}
+  .flash::before{content:'';position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    width:20px;height:20px;background-size:contain;background-repeat:no-repeat}
+  .flash.success::before{content:'✓';color:#1b7a43;font-weight:800;font-size:1rem}
+  .flash.danger::before{content:'✕';color:#b3261e;font-weight:800;font-size:1rem}
+  .flash.warning::before{content:'⚠';color:#9a6b00;font-weight:800;font-size:1rem}
+  .flash.info::before{content:'ℹ';color:#1f5bb5;font-weight:800;font-size:1rem}
+  .flash .toast-bar{position:absolute;left:0;bottom:0;height:3px;background:currentColor;opacity:.4;
+    animation:toastBar 4s linear forwards}
+  @keyframes toastBar{from{width:100%}to{width:0%}}
+  /* OVERFLOW-GUARD: cegah geser samping di HP */
+  html,body{max-width:100vw;overflow-x:hidden}
+  img{max-width:100%;height:auto}
+
+  /* === PENGAMAN ANTI-OVERFLOW MOBILE === */
+  html,body{max-width:100%;overflow-x:hidden}
+  *{max-width:100%}
+  img,svg,video,canvas{max-width:100%;height:auto}
+  table{max-width:100%}
+  .wrap,.container,.content{width:100%;box-sizing:border-box}
+  @media(max-width:480px){
+    .topbar{padding-left:14px;padding-right:14px}
+    .tb-logo{height:44px}
+    .tb-label,.tb-brand span{font-size:.9rem}
+    .wrap{padding-left:14px;padding-right:14px}
+    h1{word-break:break-word}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="tb-logo">
+      <img src="{{ url_for('static', filename='img/logo-ybm-white.png') }}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <div class="fb" style="display:none">YBM</div>
+    </div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-user"><b>{{ session.nama }}</b><span>Mahasantri</span></div>
+    <a href="{{ url_for('logout') }}" class="tb-logout">Keluar</a>
+  </div>
+</div>
+
+<div class="flash-wrap">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+{% endwith %}
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-avatar">{{ (session.nama.split()[0][0] ~ (session.nama.split()[1][0] if session.nama.split()|length > 1 else ''))|upper }}</div>
+      <div>
+        <h1>Assalamu'alaikum, {{ session.nama.split()[0] }}! 👋</h1>
+        <p>Ajukan izin keluar dengan mudah dan pantau statusnya secara real-time.</p>
+      </div>
+    </div>
+    <a href="{{ url_for('ajukan_izin') }}" class="hero-btn">＋ Ajukan Izin Baru</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat total"><div class="stat-ic">📄</div><div class="stat-num">{{ stats.total }}</div><div class="stat-label">Total Pengajuan</div></div>
+    <div class="stat wait"><div class="stat-ic">⏳</div><div class="stat-num">{{ stats.menunggu }}</div><div class="stat-label">Menunggu Persetujuan</div></div>
+    <div class="stat ok"><div class="stat-ic">✅</div><div class="stat-num">{{ stats.disetujui }}</div><div class="stat-label">Disetujui</div></div>
+  </div>
+
+  <div class="section-title">📋 Riwayat Perizinan Saya</div>
+  <div class="list">
+    {% for p in perizinan_list %}
+    <a href="{{ url_for('detail_izin_mahasantri', izin_id=p.id) }}" class="izin-card" style="animation-delay:{{ loop.index0 * 0.05 }}s">
+      <div class="izin-top">
+        <div>
+          <div class="izin-tujuan">{{ p.tujuan }}</div>
+          <div class="izin-kode">{{ p.kode_izin }}</div>
+        </div>
+        <span class="pill {{ p.status }}">
+          {{ {'menunggu':'⏳ Menunggu','disetujui':'✓ Disetujui','ditolak':'✕ Ditolak','sudah_kembali':'🏠 Sudah Kembali'}[p.status] }}
+        </span>
+      </div>
+      <div class="izin-meta">
+        Keluar: <b>{{ p.tanggal_keluar }} {{ p.jam_keluar }}</b> · Kembali: <b>{{ p.tanggal_kembali }} {{ p.jam_kembali }}</b>
+        {% if p.nama_asatidz %} · Diproses: <b>{{ p.nama_asatidz }}</b>{% endif %}
+      </div>
+    </a>
+    {% else %}
+    <div class="empty">
+      <div class="empty-ic">📝</div>
+      <div class="empty-title">Belum ada perizinan</div>
+      <div class="empty-desc">Klik tombol "Ajukan Izin Baru" di atas untuk membuat permohonan izin pertama Anda.</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  // Toast: tambah progress bar & auto-dismiss halus
+  document.querySelectorAll('.flash').forEach(f=>{
+    const bar=document.createElement('div'); bar.className='toast-bar'; f.appendChild(bar);
+    setTimeout(()=>{f.style.transition='.45s cubic-bezier(.4,0,.2,1)';f.style.opacity='0';f.style.transform='translateX(40px)';setTimeout(()=>f.remove(),450);},4000);
+  });
+</script>
+<footer class="app-footer">
+  <span><b>PeTIK Jombang</b> &middot; Yayasan Baitul Maal PLN</span>
+  <span class="foot-sep">|</span>
+  <span><b style="color:var(--teal,#00C2CB)">PeTIK Izin</b> — Sistem Perizinan Pondok</span>
+</footer>
+</body>
+</html>

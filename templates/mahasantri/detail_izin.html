@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detail Izin | PeTIK Izin</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#082F66;--navy-2:#0a3d82;--teal:#00C2CB;--yellow:#FFDE59;
+    --ink:#0f1b2d;--muted:#6b7a90;--line:rgba(8,47,102,.10);--bg:#f4f7fb;--card:#fff;
+    --green:#1b7a43;--green-bg:#e8f7ee;--red:#b3261e;--red-bg:#fdeaea;--amber:#9a6b00;--amber-bg:#fff6e5;
+    --shadow-sm:0 4px 18px rgba(8,47,102,.08);--shadow:0 20px 60px rgba(8,47,102,.16)}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .topbar{background:var(--navy);color:#fff;padding:0 clamp(1rem,4vw,2.5rem);height:72px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+  .tb-logo{height:54px;display:inline-flex;align-items:center;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}.tb-logo img{height:100%;width:auto;object-fit:contain}
+  .tb-logout{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 14px;border-radius:10px;font-size:.8rem;font-weight:600;text-decoration:none}
+  .wrap{max-width:640px;margin:0 auto;padding:clamp(1.4rem,4vw,2.5rem)}
+  .back{display:inline-flex;gap:7px;color:var(--muted);font-size:.85rem;font-weight:600;text-decoration:none;margin-bottom:1.2rem}
+  .card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden;animation:rise .6s both}
+  .card-head{padding:22px 26px;color:#fff;display:flex;align-items:center;gap:16px}
+  .card-head.menunggu{background:linear-gradient(135deg,#c8920a,#9a6b00)}
+  .card-head.disetujui{background:linear-gradient(135deg,#13864a,#1b7a43)}
+  .card-head.ditolak{background:linear-gradient(135deg,#c5342b,#b3261e)}
+  .card-head.sudah_kembali{background:linear-gradient(135deg,#0a3d82,#082F66)}
+  .ch-ic{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+  .ch-title{font-size:1.25rem;font-weight:800}.ch-sub{font-size:.8rem;opacity:.9;margin-top:2px}
+  .card-body{padding:24px 26px}
+  .info{display:grid;gap:14px}
+  .info-row{display:flex;justify-content:space-between;gap:16px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+  .info-row:last-child{border-bottom:none;padding-bottom:0}
+  .info-label{font-size:.78rem;color:var(--muted);font-weight:600}
+  .info-value{font-size:.9rem;font-weight:700;text-align:right}
+  .code-box{margin-top:20px;padding:28px 24px;background:linear-gradient(135deg,#f0f9ff,#e8f7ee);
+    border:1.5px solid var(--teal);border-radius:18px;text-align:center}
+  .code-label{font-size:.8rem;font-weight:700;color:var(--muted);letter-spacing:.05em;margin-bottom:12px}
+  .code-big{font-size:clamp(1.5rem,7vw,2.3rem);font-weight:800;letter-spacing:.06em;color:var(--navy);
+    font-family:'Courier New',monospace;background:#fff;border:2px dashed var(--teal);
+    border-radius:14px;padding:16px 12px;margin-bottom:14px;word-break:break-all;line-height:1.2}
+  .code-hint{font-size:.8rem;color:var(--muted);line-height:1.5;margin-bottom:16px}
+  .btn-salin{background:var(--navy);color:#fff;border:none;padding:14px 28px;border-radius:12px;
+    font-family:inherit;font-weight:700;font-size:.92rem;cursor:pointer;transition:.2s;min-height:48px;width:100%;max-width:280px}
+  .btn-salin:hover{background:var(--navy-2);transform:translateY(-2px)}
+  .btn-salin.copied{background:var(--green)}
+  .note{margin-top:16px;padding:14px 16px;border-radius:12px;font-size:.84rem;line-height:1.6}
+  .note.warn{background:var(--amber-bg);color:var(--amber)}
+  .note.bad{background:var(--red-bg);color:var(--red)}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+  @keyframes pageIn{from{opacity:0}to{opacity:1}}
+  body{animation:pageIn .4s ease both}
+
+  .app-footer{margin-top:auto;padding:1.4rem clamp(1rem,4vw,2.5rem);text-align:center;
+    font-size:.76rem;color:var(--muted);border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .app-footer b{color:var(--navy)}
+  .app-footer .foot-sep{opacity:.4}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  @media(max-width:600px){.app-footer .foot-sep{display:none}.app-footer{flex-direction:column;gap:3px}}
+  /* OVERFLOW-GUARD: cegah geser samping di HP */
+  html,body{max-width:100vw;overflow-x:hidden}
+  img{max-width:100%;height:auto}
+
+  /* === PENGAMAN ANTI-OVERFLOW MOBILE === */
+  html,body{max-width:100%;overflow-x:hidden}
+  *{max-width:100%}
+  img,svg,video,canvas{max-width:100%;height:auto}
+  table{max-width:100%}
+  .wrap,.container,.content{width:100%;box-sizing:border-box}
+  @media(max-width:480px){
+    .topbar{padding-left:14px;padding-right:14px}
+    .tb-logo{height:44px}
+    .tb-label,.tb-brand span{font-size:.9rem}
+    .wrap{padding-left:14px;padding-right:14px}
+    h1{word-break:break-word}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="tb-logo"><img src="{{ url_for('static', filename='img/logo-ybm-white.png') }}" alt="PeTIK"></div>
+  <a href="{{ url_for('logout') }}" class="tb-logout">Keluar</a>
+</div>
+<div class="wrap">
+  <a href="{{ url_for('mahasantri_dashboard') }}" class="back">← Kembali ke Beranda</a>
+  <div class="card">
+    <div class="card-head {{ izin.status }}">
+      <div class="ch-ic">{{ {'menunggu':'⏳','disetujui':'✓','ditolak':'✕','sudah_kembali':'🏠'}[izin.status] }}</div>
+      <div>
+        <div class="ch-title">{{ {'menunggu':'Menunggu Persetujuan','disetujui':'Izin Disetujui','ditolak':'Izin Ditolak','sudah_kembali':'Sudah Kembali'}[izin.status] }}</div>
+        <div class="ch-sub">{{ izin.kode_izin }}</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="info">
+        <div class="info-row"><span class="info-label">Tujuan</span><span class="info-value">{{ izin.tujuan }}</span></div>
+        <div class="info-row"><span class="info-label">Keperluan</span><span class="info-value">{{ izin.keperluan }}</span></div>
+        <div class="info-row"><span class="info-label">Waktu Keluar</span><span class="info-value">{{ izin.tanggal_keluar }} {{ izin.jam_keluar }}</span></div>
+        <div class="info-row"><span class="info-label">Waktu Kembali</span><span class="info-value">{{ izin.tanggal_kembali }} {{ izin.jam_kembali }}</span></div>
+        <div class="info-row"><span class="info-label">Diproses Oleh</span><span class="info-value">{{ izin.nama_asatidz or '— belum diproses —' }}</span></div>
+      </div>
+
+      {% if izin.status == 'disetujui' %}
+      <div class="code-box">
+        <div class="code-label">🎫 Kode Izin Anda</div>
+        <div class="code-big" id="kodeIzin">{{ izin.kode_izin }}</div>
+        <p class="code-hint">Tunjukkan kode ini ke satpam di gerbang, atau satpam dapat mengetiknya untuk verifikasi.</p>
+        <button class="btn-salin" onclick="salinKode()">📋 Salin Kode</button>
+      </div>
+      {% elif izin.status == 'menunggu' %}
+      <div class="note warn">⏳ Permohonan Anda sedang menunggu persetujuan asatidz. Kode izin akan muncul setelah disetujui.</div>
+      {% elif izin.status == 'ditolak' %}
+      <div class="note bad">✕ Permohonan ditolak.{% if izin.catatan_asatidz %} Catatan: {{ izin.catatan_asatidz }}{% endif %}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<footer class="app-footer">
+  <span><b>PeTIK Jombang</b> &middot; Yayasan Baitul Maal PLN</span>
+  <span class="foot-sep">|</span>
+  <span><b style="color:var(--teal,#00C2CB)">PeTIK Izin</b> — Sistem Perizinan Pondok</span>
+</footer>
+<script>
+  function salinKode(){
+    const kode = document.getElementById('kodeIzin').textContent.trim();
+    const btn = document.querySelector('.btn-salin');
+    // coba clipboard API, fallback ke metode lama
+    const done = () => {
+      btn.textContent = '✓ Kode Tersalin!';
+      btn.classList.add('copied');
+      setTimeout(()=>{ btn.textContent='📋 Salin Kode'; btn.classList.remove('copied'); }, 2000);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(kode).then(done).catch(()=>fallbackCopy(kode,done));
+    } else {
+      fallbackCopy(kode, done);
+    }
+  }
+  function fallbackCopy(text, cb){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); cb(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+</script>
+</body>
+</html>

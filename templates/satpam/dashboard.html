@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pos Satpam | PeTIK Izin</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#082F66;--navy-2:#0a3d82;--teal:#00C2CB;--yellow:#FFDE59;
+    --ink:#0f1b2d;--muted:#6b7a90;--line:rgba(8,47,102,.10);--bg:#f4f7fb;--card:#fff;
+    --green:#1b7a43;--green-bg:#e8f7ee;--red:#b3261e;--amber:#9a6b00;
+    --shadow-sm:0 4px 18px rgba(8,47,102,.08);--shadow:0 20px 60px rgba(8,47,102,.16);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+  .topbar{background:var(--navy);color:#fff;padding:0 clamp(1rem,4vw,2.5rem);height:72px;
+    display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+  .tb-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.02rem}
+  .tb-logo{height:48px;display:flex;align-items:center;
+    justify-content:center;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}
+  .tb-logo img{height:100%;width:auto;object-fit:contain}
+  .tb-logo .fb{color:#fff;font-weight:800;font-size:.5rem}
+  .tb-right{display:flex;align-items:center;gap:14px}
+  .tb-user{text-align:right;font-size:.8rem}
+  .tb-user b{display:block;font-size:.88rem}
+  .tb-user span{color:rgba(255,255,255,.6);font-size:.72rem}
+  .tb-logout{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;
+    padding:8px 14px;border-radius:10px;font-family:inherit;font-size:.8rem;font-weight:600;
+    text-decoration:none;transition:.2s}
+  .tb-logout:hover{background:rgba(255,255,255,.22)}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:clamp(1.4rem,4vw,2.5rem)}
+  .page-head{margin-bottom:1.4rem;animation:rise .6s both}
+  .page-head h1{font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
+  .page-head p{color:var(--muted);font-size:.9rem;margin-top:3px}
+  .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.6rem}
+  .mini-stat{background:var(--card);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-sm);
+    border:1px solid var(--line);display:flex;align-items:center;gap:14px;animation:rise .6s both}
+  .mini-stat:nth-child(1){animation-delay:.05s}.mini-stat:nth-child(2){animation-delay:.1s}.mini-stat:nth-child(3){animation-delay:.15s}
+  .ms-ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+  .ms-ic.out{background:#e9f1fd}.ms-ic.in{background:var(--green-bg)}.ms-ic.wait{background:#fff6e5}
+  .ms-num{font-size:1.7rem;font-weight:800;line-height:1;letter-spacing:-.02em}
+  .ms-num.out{color:var(--navy-2)}.ms-num.in{color:var(--green)}.ms-num.wait{color:var(--amber)}
+  .ms-label{font-size:.74rem;color:var(--muted);font-weight:600;margin-top:2px}
+
+  /* Scan / cek box */
+  .check-card{background:linear-gradient(135deg,#082F66,#0a3d82);border-radius:22px;padding:clamp(1.4rem,3vw,2rem);
+    color:#fff;box-shadow:var(--shadow);margin-bottom:1.8rem;position:relative;overflow:hidden;animation:rise .6s .05s both}
+  .check-card::after{content:'';position:absolute;width:240px;height:240px;border-radius:50%;
+    background:rgba(0,194,203,.25);filter:blur(50px);top:-80px;right:-60px;pointer-events:none}
+  .check-card h3{font-size:1.05rem;font-weight:700;margin-bottom:.3rem;position:relative}
+  .check-card p{font-size:.82rem;color:rgba(255,255,255,.7);margin-bottom:1.2rem;position:relative}
+  .check-input-row{display:flex;gap:10px;position:relative;flex-wrap:wrap}
+  .check-input-row input{flex:1;min-width:200px;padding:14px 16px;border:none;border-radius:13px;
+    font-family:inherit;font-size:.95rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;outline:none}
+  .check-input-row button{padding:14px 26px;border:none;border-radius:13px;background:var(--yellow);
+    color:var(--navy);font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer;transition:.2s}
+  .check-input-row button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,222,89,.4)}
+
+  /* Result panel */
+  #resultPanel{margin-bottom:1.8rem}
+  .result{background:var(--card);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+    animation:pop .5s cubic-bezier(.2,.9,.3,1.2) both}
+  @keyframes pop{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .result-head{padding:22px 26px;display:flex;align-items:center;gap:18px;color:#fff}
+  .result-head.ok{background:linear-gradient(135deg,#13864a,#1b7a43)}
+  .result-head.bad{background:linear-gradient(135deg,#c5342b,#b3261e)}
+  .result-head.warn{background:linear-gradient(135deg,#c8920a,#9a6b00)}
+  .result-avatar{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.2);
+    border:3px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;
+    font-size:1.6rem;font-weight:800;flex-shrink:0;animation:popAvatar .6s .15s both}
+  @keyframes popAvatar{from{transform:scale(0)}to{transform:scale(1)}}
+  .result-name{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .result-status{font-size:.82rem;font-weight:600;opacity:.92;margin-top:4px;display:flex;align-items:center;gap:7px}
+  .result-body{padding:22px 26px}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+  .info-item{animation:rise .5s both}
+  .info-label{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .info-value{font-size:.95rem;font-weight:700}
+  .result-actions{display:flex;gap:10px;padding:0 26px 24px;flex-wrap:wrap}
+  .btn{padding:13px 22px;border:none;border-radius:12px;font-family:inherit;font-weight:700;font-size:.88rem;
+    cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+  .btn-out{background:var(--navy);color:#fff}
+  .btn-out:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(8,47,102,.3)}
+  .btn-in{background:var(--green);color:#fff}
+  .btn-in:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(27,122,67,.3)}
+
+  /* Active list */
+  .section-title{font-size:1.05rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;gap:9px}
+  .section-title .count{background:var(--teal);color:#fff;font-size:.72rem;font-weight:700;padding:2px 10px;border-radius:20px}
+  .list{display:grid;gap:12px}
+  .perm-card{background:var(--card);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-sm);
+    display:flex;align-items:center;gap:16px;border:1px solid var(--line);transition:.25s;animation:rise .5s both}
+  .perm-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .perm-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#082F66,#0a3d82);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;flex-shrink:0}
+  .perm-info{flex:1;min-width:0}
+  .perm-name{font-weight:700;font-size:1rem}
+  .perm-meta{font-size:.78rem;color:var(--muted);margin-top:2px}
+  .perm-meta b{color:var(--ink)}
+  .pill{font-size:.7rem;font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap}
+  .pill.out{background:#e9f1fd;color:var(--navy-2)}
+  .pill.back{background:var(--green-bg);color:var(--green)}
+  .pill.late{background:#fdeaea;color:var(--red)}
+  .perm-card.is-late{border-color:var(--red);box-shadow:0 0 0 1px var(--red),var(--shadow-sm);background:#fffafa}
+  .late-tag{display:inline-block;background:var(--red);color:#fff;font-size:.62rem;font-weight:800;padding:2px 8px;border-radius:20px;letter-spacing:.04em;vertical-align:middle;margin-left:6px;animation:blink 1.4s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.55}}
+  .perm-actions{display:flex;gap:8px;flex-shrink:0}
+  .mini-btn{padding:9px 16px;border:none;border-radius:10px;font-family:inherit;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s}
+  .mini-out{background:var(--navy);color:#fff}
+  .mini-in{background:var(--green);color:#fff}
+  .mini-btn:hover{transform:translateY(-2px)}
+  .empty{text-align:center;padding:3rem 1rem;color:var(--muted);background:var(--card);border-radius:16px;border:1px dashed var(--line)}
+  .empty-ic{font-size:3rem;margin-bottom:.6rem;animation:bobble 2.5s ease-in-out infinite}
+  .empty-title{font-size:1.05rem;font-weight:800;color:var(--ink);margin-bottom:.3rem}
+  .empty-desc{font-size:.85rem;color:var(--muted);max-width:340px;margin:0 auto;line-height:1.5}
+  @keyframes bobble{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  .flash-wrap{position:fixed;top:78px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px}
+  .flash{padding:13px 18px;border-radius:13px;font-size:.85rem;font-weight:600;box-shadow:var(--shadow);
+    animation:slideFlash .4s both;max-width:340px}
+  .flash.success{background:var(--green-bg);color:var(--green);border:1px solid #bce7cc}
+  .flash.danger{background:#fdeaea;color:var(--red);border:1px solid #f6c9c5}
+  .flash.warning{background:#fff6e5;color:var(--amber);border:1px solid #ffe3a3}
+  .flash.info{background:#e9f1fd;color:#1f5bb5;border:1px solid #c4d9f5}
+  @keyframes slideFlash{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+  @media(max-width:600px){
+    .check-input-row{flex-direction:column}
+    .check-input-row input,.check-input-row button{width:100%}
+    .check-input-row button{min-height:50px;font-size:1rem}
+    .perm-card{flex-wrap:wrap}
+    .perm-actions{width:100%;margin-top:8px}
+    .perm-actions form{flex:1}.mini-btn{width:100%;min-height:46px}
+    .info-grid{grid-template-columns:1fr 1fr}
+    .result-actions{flex-direction:column}.result-actions form{width:100%}.result-actions .btn{width:100%;min-height:50px}
+    .topbar{padding:0 1rem}.tb-user span{display:none}
+    .wrap{padding:1.1rem}
+    /* Statistik: ikon di atas angka agar muat & rapi */
+    .mini-stats{gap:8px}
+    .mini-stat{flex-direction:column;text-align:center;gap:6px;padding:12px 8px}
+    .ms-ic{width:38px;height:38px;font-size:1.2rem}
+    .ms-num{font-size:1.4rem}
+    .ms-label{font-size:.68rem;line-height:1.2}
+  }
+
+  @keyframes pageIn{from{opacity:0}to{opacity:1}}
+  body{animation:pageIn .4s ease both}
+
+  .app-footer{margin-top:auto;padding:1.4rem clamp(1rem,4vw,2.5rem);text-align:center;
+    font-size:.76rem;color:var(--muted);border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .app-footer b{color:var(--navy)}
+  .app-footer .foot-sep{opacity:.4}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  @media(max-width:600px){.app-footer .foot-sep{display:none}.app-footer{flex-direction:column;gap:3px}}
+  .skel{background:linear-gradient(90deg,#e6ebf2 25%,#f0f3f8 50%,#e6ebf2 75%);background-size:200% 100%;
+    animation:shimmer 1.3s infinite;border-radius:8px}
+  .skel-avatar{width:68px;height:68px;border-radius:50%;flex-shrink:0}
+  .skel-line{border-radius:6px}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  .flash{position:relative;overflow:hidden;padding-left:44px!important}
+  .flash::before{content:'';position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    width:20px;height:20px;background-size:contain;background-repeat:no-repeat}
+  .flash.success::before{content:'✓';color:#1b7a43;font-weight:800;font-size:1rem}
+  .flash.danger::before{content:'✕';color:#b3261e;font-weight:800;font-size:1rem}
+  .flash.warning::before{content:'⚠';color:#9a6b00;font-weight:800;font-size:1rem}
+  .flash.info::before{content:'ℹ';color:#1f5bb5;font-weight:800;font-size:1rem}
+  .flash .toast-bar{position:absolute;left:0;bottom:0;height:3px;background:currentColor;opacity:.4;
+    animation:toastBar 4s linear forwards}
+  @keyframes toastBar{from{width:100%}to{width:0%}}
+  /* OVERFLOW-GUARD: cegah geser samping di HP */
+  html,body{max-width:100vw;overflow-x:hidden}
+  img{max-width:100%;height:auto}
+
+  /* === PENGAMAN ANTI-OVERFLOW MOBILE === */
+  html,body{max-width:100%;overflow-x:hidden}
+  *{max-width:100%}
+  img,svg,video,canvas{max-width:100%;height:auto}
+  table{max-width:100%}
+  .wrap,.container,.content{width:100%;box-sizing:border-box}
+  @media(max-width:480px){
+    .topbar{padding-left:14px;padding-right:14px}
+    .tb-logo{height:44px}
+    .tb-label,.tb-brand span{font-size:.9rem}
+    .wrap{padding-left:14px;padding-right:14px}
+    h1{word-break:break-word}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="tb-logo">
+      <img src="{{ url_for('static', filename='img/logo-ybm-white.png') }}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <div class="fb" style="display:none">YBM</div>
+    </div>
+    <span style="font-size:.92rem;color:rgba(255,255,255,.85)">Pos Satpam</span>
+  </div>
+  <div class="tb-right">
+    <div class="tb-user"><b>{{ session.nama }}</b><span>Petugas Keamanan</span></div>
+    <a href="{{ url_for('logout') }}" class="tb-logout">Keluar</a>
+  </div>
+</div>
+
+<div class="flash-wrap">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
+</div>
+
+<div class="wrap">
+  <div class="page-head">
+    <h1>Verifikasi Gerbang 🛡️</h1>
+    <p>Masukkan kode izin untuk mengecek identitas dan status perizinan mahasantri.</p>
+  </div>
+
+  <div class="mini-stats">
+    <div class="mini-stat">
+      <div class="ms-ic out">🚶</div>
+      <div><div class="ms-num out">{{ stats.di_luar }}</div><div class="ms-label">Sedang di Luar</div></div>
+    </div>
+    <div class="mini-stat">
+      <div class="ms-ic in">🏠</div>
+      <div><div class="ms-num in">{{ stats.kembali_hari_ini }}</div><div class="ms-label">Kembali Hari Ini</div></div>
+    </div>
+    <div class="mini-stat">
+      <div class="ms-ic wait">⏳</div>
+      <div><div class="ms-num wait">{{ stats.belum_keluar }}</div><div class="ms-label">Belum Keluar</div></div>
+    </div>
+  </div>
+
+  <div class="check-card">
+    <h3>Cek Kode Izin</h3>
+    <p>Ketik atau scan kode izin mahasantri (contoh: PZN-20260101-ABC123)</p>
+    <div class="check-input-row">
+      <input type="text" id="kodeInput" placeholder="PZN-XXXXXXXX-XXXXXX" onkeydown="if(event.key==='Enter')cekKode()">
+      <button onclick="cekKode()">🔍 Cek Sekarang</button>
+    </div>
+  </div>
+
+  <div id="resultPanel"></div>
+
+  <div class="section-title">📋 Izin Aktif Hari Ini <span class="count">{{ perizinan_list|length }}</span></div>
+  <div style="margin-bottom:14px">
+    <input type="text" id="searchActive" placeholder="🔍 Cari nama, kamar, atau tujuan..."
+      style="width:100%;max-width:380px;padding:12px 16px;border:1.6px solid var(--line);border-radius:12px;font-family:inherit;font-size:.88rem;outline:none"
+      oninput="filterActive(this.value)">
+  </div>
+  <div class="list" id="activeList">
+    {% for p in perizinan_list %}
+    {% set telat = is_terlambat(p) %}
+    <div class="perm-card{{ ' is-late' if telat else '' }}" style="animation-delay:{{ loop.index0 * 0.05 }}s"
+         data-search="{{ (p.nama_mahasantri ~ ' ' ~ (p.kamar or '') ~ ' ' ~ p.tujuan)|lower }}">
+      <div class="perm-avatar">{{ (p.nama_mahasantri.split()[0][0] ~ (p.nama_mahasantri.split()[1][0] if p.nama_mahasantri.split()|length > 1 else ''))|upper }}</div>
+      <div class="perm-info">
+        <div class="perm-name">{{ p.nama_mahasantri }}{% if telat %} <span class="late-tag">⚠ TERLAMBAT</span>{% endif %}</div>
+        <div class="perm-meta">Kamar <b>{{ p.kamar or '-' }}</b> · Tujuan: <b>{{ p.tujuan }}</b> · Disetujui oleh: <b>{{ p.nama_asatidz or '-' }}</b></div>
+      </div>
+      {% if p.status == 'disetujui' %}
+        <span class="pill {{ 'late' if telat else 'out' }}">{{ 'Telat Kembali' if telat else 'Belum Keluar / Di Luar' }}</span>
+        <div class="perm-actions">
+          {% if not p.waktu_keluar_aktual %}
+          <form method="POST" action="{{ url_for('catat_keluar', izin_id=p.id) }}"><button class="mini-btn mini-out">Catat Keluar</button></form>
+          {% endif %}
+          <form method="POST" action="{{ url_for('catat_kembali', izin_id=p.id) }}"><button class="mini-btn mini-in">Catat Kembali</button></form>
+        </div>
+      {% else %}
+        <span class="pill back">✓ Sudah Kembali</span>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-ic">🪪</div>
+      <div class="empty-title">Belum ada izin aktif</div>
+      <div class="empty-desc">Izin yang sudah disetujui asatidz akan muncul di sini untuk Anda verifikasi.</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  function filterActive(q){
+    q = q.trim().toLowerCase();
+    document.querySelectorAll('#activeList .perm-card').forEach(c=>{
+      const hay = c.getAttribute('data-search') || '';
+      c.style.display = (!q || hay.includes(q)) ? '' : 'none';
+    });
+  }
+  async function cekKode(){
+    const kode = document.getElementById('kodeInput').value.trim();
+    const panel = document.getElementById('resultPanel');
+    if(!kode){ panel.innerHTML=''; return; }
+
+    panel.innerHTML = `
+      <div class="result">
+        <div class="result-head" style="background:linear-gradient(135deg,#cfd8e6,#b9c4d6)">
+          <div class="skel skel-avatar"></div>
+          <div style="flex:1">
+            <div class="skel skel-line" style="width:60%;height:20px"></div>
+            <div class="skel skel-line" style="width:40%;height:12px;margin-top:8px"></div>
+          </div>
+        </div>
+        <div class="result-body">
+          <div class="info-grid">
+            ${'<div><div class="skel skel-line" style="width:50%;height:10px"></div><div class="skel skel-line" style="width:80%;height:16px;margin-top:6px"></div></div>'.repeat(6)}
+          </div>
+        </div>
+      </div>`;
+
+    try{
+      const res = await fetch('/api/cek-izin',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({kode})
+      });
+      const json = await res.json();
+
+      if(!json.success){
+        panel.innerHTML = `
+          <div class="result">
+            <div class="result-head bad">
+              <div class="result-avatar">✕</div>
+              <div><div class="result-name">Tidak Ditemukan</div>
+              <div class="result-status">${json.message}</div></div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const d = json.data;
+      const nama = d.nama_mahasantri || '-';
+      const ini = nama.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+      let headClass='ok', statusText='✓ Izin Valid & Disetujui', statusIcon='';
+      if(d.status==='menunggu'){ headClass='warn'; statusText='⏳ Masih Menunggu Persetujuan Asatidz'; }
+      else if(d.status==='ditolak'){ headClass='bad'; statusText='✕ Izin Ditolak'; }
+      else if(d.status==='sudah_kembali'){ headClass='ok'; statusText='✓ Sudah Kembali ke Pondok'; }
+
+      let actions='';
+      if(d.status==='disetujui'){
+        actions = `<div class="result-actions">
+          ${!d.waktu_keluar_aktual?`<form method="POST" action="/satpam/catat-keluar/${d.id}"><button class="btn btn-out">🚪 Catat Keluar</button></form>`:''}
+          <form method="POST" action="/satpam/catat-kembali/${d.id}"><button class="btn btn-in">🏠 Catat Kembali</button></form>
+        </div>`;
+      }
+
+      panel.innerHTML = `
+        <div class="result">
+          <div class="result-head ${headClass}">
+            <div class="result-avatar">${ini}</div>
+            <div><div class="result-name">${nama}</div>
+            <div class="result-status">${statusText}</div></div>
+          </div>
+          <div class="result-body">
+            <div class="info-grid">
+              <div class="info-item" style="animation-delay:.05s"><div class="info-label">Kamar</div><div class="info-value">${d.kamar||'-'}</div></div>
+              <div class="info-item" style="animation-delay:.1s"><div class="info-label">NIS</div><div class="info-value">${d.nis_nip||'-'}</div></div>
+              <div class="info-item" style="animation-delay:.15s"><div class="info-label">Tujuan</div><div class="info-value">${d.tujuan||'-'}</div></div>
+              <div class="info-item" style="animation-delay:.2s"><div class="info-label">Disetujui Oleh</div><div class="info-value">${d.nama_asatidz||'-'}</div></div>
+              <div class="info-item" style="animation-delay:.25s"><div class="info-label">Keluar</div><div class="info-value">${d.tanggal_keluar||'-'} ${d.jam_keluar||''}</div></div>
+              <div class="info-item" style="animation-delay:.3s"><div class="info-label">Kembali</div><div class="info-value">${d.tanggal_kembali||'-'} ${d.jam_kembali||''}</div></div>
+            </div>
+          </div>
+          ${actions}
+        </div>`;
+    }catch(e){
+      panel.innerHTML = `<div class="result"><div class="result-head bad"><div class="result-avatar">!</div><div><div class="result-name">Error</div><div class="result-status">Gagal terhubung ke server</div></div></div></div>`;
+    }
+  }
+
+  // Auto-hide flash
+  // Toast: tambah progress bar & auto-dismiss halus
+  document.querySelectorAll('.flash').forEach(f=>{
+    const bar=document.createElement('div'); bar.className='toast-bar'; f.appendChild(bar);
+    setTimeout(()=>{f.style.transition='.45s cubic-bezier(.4,0,.2,1)';f.style.opacity='0';f.style.transform='translateX(40px)';setTimeout(()=>f.remove(),450);},4000);
+  });
+</script>
+<footer class="app-footer">
+  <span><b>PeTIK Jombang</b> &middot; Yayasan Baitul Maal PLN</span>
+  <span class="foot-sep">|</span>
+  <span><b style="color:var(--teal,#00C2CB)">PeTIK Izin</b> — Sistem Perizinan Pondok</span>
+</footer>
+</body>
+</html>

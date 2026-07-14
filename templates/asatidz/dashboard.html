@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beranda Asatidz | PeTIK Izin</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#082F66;--navy-2:#0a3d82;--teal:#00C2CB;--yellow:#FFDE59;
+    --ink:#0f1b2d;--muted:#6b7a90;--line:rgba(8,47,102,.10);--bg:#f4f7fb;--card:#fff;
+    --green:#1b7a43;--green-bg:#e8f7ee;--red:#b3261e;--red-bg:#fdeaea;--amber:#9a6b00;--amber-bg:#fff6e5;
+    --shadow-sm:0 4px 18px rgba(8,47,102,.08);--shadow:0 20px 60px rgba(8,47,102,.16)}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .topbar{background:var(--navy);color:#fff;padding:0 clamp(1rem,4vw,2.5rem);height:72px;
+    display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+  .tb-brand{display:flex;align-items:center;gap:12px}
+  .tb-logo{height:54px;display:inline-flex;align-items:center;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}.tb-logo img{height:100%;width:auto;object-fit:contain}
+  .tb-label{font-size:.92rem;color:rgba(255,255,255,.85)}
+  .tb-right{display:flex;align-items:center;gap:14px}
+  .tb-user{text-align:right;font-size:.8rem}.tb-user b{display:block;font-size:.88rem}
+  .tb-user span{color:rgba(255,255,255,.6);font-size:.72rem}
+  .tb-logout{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;
+    padding:8px 14px;border-radius:10px;font-size:.8rem;font-weight:600;text-decoration:none;transition:.2s}
+  .tb-logout:hover{background:rgba(255,255,255,.22)}
+  .bell-btn{position:relative;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+    color:#fff;width:42px;height:42px;border-radius:11px;font-size:1.2rem;cursor:pointer;transition:.2s;
+    display:flex;align-items:center;justify-content:center}
+  .bell-btn:hover{background:rgba(255,255,255,.22)}
+  .bell-btn.ring{animation:bellRing .6s ease}
+  @keyframes bellRing{0%,100%{transform:rotate(0)}20%{transform:rotate(15deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-5deg)}}
+  .bell-badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;
+    background:#e53935;color:#fff;border-radius:11px;font-size:.72rem;font-weight:800;
+    display:flex;align-items:center;justify-content:center;border:2px solid var(--navy);
+    box-shadow:0 0 0 0 rgba(229,57,53,.6)}
+  .bell-badge.pulse{animation:badgePulse 1.5s infinite}
+  @keyframes badgePulse{0%{box-shadow:0 0 0 0 rgba(229,57,53,.6)}70%{box-shadow:0 0 0 8px rgba(229,57,53,0)}100%{box-shadow:0 0 0 0 rgba(229,57,53,0)}}
+
+  .wrap{max-width:1000px;margin:0 auto;padding:clamp(1.4rem,4vw,2.5rem)}
+  .hero{background:linear-gradient(135deg,#082F66,#0a3d82);border-radius:22px;padding:clamp(1.6rem,4vw,2.2rem);
+    color:#fff;box-shadow:var(--shadow);margin-bottom:1.6rem;position:relative;overflow:hidden;animation:rise .6s both;
+    display:flex;align-items:center;gap:18px}
+  .hero::after{content:'';position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(0,194,203,.25);filter:blur(54px);top:-90px;right:-50px;pointer-events:none}
+  .hero-avatar{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.4);
+    display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;flex-shrink:0;position:relative}
+  .hero h1{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;position:relative}
+  .hero p{font-size:.85rem;color:rgba(255,255,255,.72);margin-top:3px;position:relative}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:1.8rem}
+  .stat{background:var(--card);border-radius:18px;padding:20px;box-shadow:var(--shadow-sm);border:1px solid var(--line);animation:rise .6s both}
+  .stat:nth-child(1){animation-delay:.05s}.stat:nth-child(2){animation-delay:.12s}.stat:nth-child(3){animation-delay:.19s}
+  .stat-ic{font-size:1.4rem;margin-bottom:8px}
+  .stat-num{font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .stat-label{font-size:.78rem;color:var(--muted);margin-top:4px;font-weight:600}
+  .stat.wait .stat-num{color:var(--amber)}.stat.ok .stat-num{color:var(--green)}.stat.no .stat-num{color:var(--red)}
+
+  .section-title{font-size:1.05rem;font-weight:800;margin:1.8rem 0 1rem;display:flex;align-items:center;gap:9px}
+  .section-title .count{background:var(--amber);color:#fff;font-size:.72rem;font-weight:700;padding:2px 10px;border-radius:20px}
+  .list{display:grid;gap:14px}
+  .req-card{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow-sm);border:1px solid var(--line);
+    transition:.25s;animation:rise .5s both}
+  .req-card:hover{box-shadow:var(--shadow)}
+  .req-top{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .req-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#082F66,#0a3d82);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;flex-shrink:0}
+  .req-name{font-weight:800;font-size:1.05rem}
+  .req-sub{font-size:.76rem;color:var(--muted)}
+  .req-detail{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:14px;font-size:.85rem;line-height:1.7}
+  .req-detail b{color:var(--ink)}
+  .req-detail .lbl{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+  .req-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .req-actions input[type=text]{flex:1;min-width:160px;padding:10px 14px;border:1.6px solid var(--line);border-radius:10px;font-family:inherit;font-size:.84rem;outline:none}
+  .req-actions input:focus{border-color:var(--teal)}
+  .btn{padding:11px 20px;border:none;border-radius:10px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer;transition:.2s}
+  .btn-ok{background:var(--green);color:#fff}.btn-ok:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(27,122,67,.3)}
+  .btn-no{background:var(--red);color:#fff}.btn-no:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(179,38,30,.3)}
+
+  .hist{display:grid;gap:10px}
+  .hist-card{background:var(--card);border-radius:14px;padding:13px 16px;box-shadow:var(--shadow-sm);border:1px solid var(--line);
+    display:flex;align-items:center;gap:14px;animation:rise .5s both}
+  .hist-avatar{width:38px;height:38px;border-radius:50%;background:#e9f1fd;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0}
+  .hist-info{flex:1;min-width:0}.hist-name{font-weight:700;font-size:.9rem}.hist-meta{font-size:.74rem;color:var(--muted)}
+  .pill{font-size:.7rem;font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap}
+  .pill.disetujui{background:var(--green-bg);color:var(--green)}
+  .pill.ditolak{background:var(--red-bg);color:var(--red)}
+  .pill.sudah_kembali{background:#e9f1fd;color:var(--navy-2)}
+  .pill.late{background:#fdeaea;color:var(--red);border:1px solid #f6c9c5}
+  .hist-card.late-row{border-color:#f6c9c5;background:#fef7f7}
+  .empty{text-align:center;padding:2.6rem 1rem;color:var(--muted);background:var(--card);border-radius:16px;border:1px dashed var(--line)}
+
+  .flash-wrap{position:fixed;top:78px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px}
+  .flash{padding:13px 18px;border-radius:13px;font-size:.85rem;font-weight:600;box-shadow:var(--shadow);animation:slideFlash .4s both;max-width:360px}
+  .flash.success{background:var(--green-bg);color:var(--green);border:1px solid #bce7cc}
+  .flash.danger{background:var(--red-bg);color:var(--red);border:1px solid #f6c9c5}
+  .flash.warning{background:var(--amber-bg);color:var(--amber);border:1px solid #ffe3a3}
+  @keyframes slideFlash{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:600px){
+    /* MOBILE-EXTRA */
+    .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+    .stat{padding:14px 8px;text-align:center}
+    .stat .stat-num{font-size:1.5rem}
+    .stat-label{font-size:.66rem;line-height:1.2}
+    .req-actions,.act-row{flex-direction:column;gap:8px}
+    .req-actions form,.act-row form,.req-actions .btn,.act-row .btn{width:100%}
+    .btn,.req-actions button,.act-row button{min-height:48px}
+    .req-card,.hist-card{padding:12px}
+    .bell-btn{width:38px;height:38px}
+
+    .stats{grid-template-columns:1fr}
+    .hero{flex-direction:column;align-items:flex-start;text-align:left}
+    .req-actions{flex-direction:column}
+    .req-actions input[type=text]{width:100%}
+    .req-actions .btn{width:100%}
+    .topbar{padding:0 1rem}.tb-user span{display:none}
+    .wrap{padding:1.1rem}
+  }
+
+  @keyframes pageIn{from{opacity:0}to{opacity:1}}
+  body{animation:pageIn .4s ease both}
+
+  .app-footer{margin-top:auto;padding:1.4rem clamp(1rem,4vw,2.5rem);text-align:center;
+    font-size:.76rem;color:var(--muted);border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .app-footer b{color:var(--navy)}
+  .app-footer .foot-sep{opacity:.4}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  @media(max-width:600px){.app-footer .foot-sep{display:none}.app-footer{flex-direction:column;gap:3px}}
+  .empty-ic{font-size:3rem;margin-bottom:.6rem;animation:bobble 2.5s ease-in-out infinite}
+  .empty-title{font-size:1.05rem;font-weight:800;color:var(--ink);margin-bottom:.3rem}
+  .empty-desc{font-size:.85rem;color:var(--muted);max-width:340px;margin:0 auto;line-height:1.5}
+  @keyframes bobble{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  .flash{position:relative;overflow:hidden;padding-left:44px!important}
+  .flash::before{content:'';position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    width:20px;height:20px;background-size:contain;background-repeat:no-repeat}
+  .flash.success::before{content:'✓';color:#1b7a43;font-weight:800;font-size:1rem}
+  .flash.danger::before{content:'✕';color:#b3261e;font-weight:800;font-size:1rem}
+  .flash.warning::before{content:'⚠';color:#9a6b00;font-weight:800;font-size:1rem}
+  .flash.info::before{content:'ℹ';color:#1f5bb5;font-weight:800;font-size:1rem}
+  .flash .toast-bar{position:absolute;left:0;bottom:0;height:3px;background:currentColor;opacity:.4;
+    animation:toastBar 4s linear forwards}
+  @keyframes toastBar{from{width:100%}to{width:0%}}
+  /* OVERFLOW-GUARD: cegah geser samping di HP */
+  html,body{max-width:100vw;overflow-x:hidden}
+  img{max-width:100%;height:auto}
+
+  /* === PENGAMAN ANTI-OVERFLOW MOBILE === */
+  html,body{max-width:100%;overflow-x:hidden}
+  *{max-width:100%}
+  img,svg,video,canvas{max-width:100%;height:auto}
+  table{max-width:100%}
+  .wrap,.container,.content{width:100%;box-sizing:border-box}
+  @media(max-width:480px){
+    .topbar{padding-left:14px;padding-right:14px}
+    .tb-logo{height:44px}
+    .tb-label,.tb-brand span{font-size:.9rem}
+    .wrap{padding-left:14px;padding-right:14px}
+    h1{word-break:break-word}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="tb-brand"><div class="tb-logo"><img src="{{ url_for('static', filename='img/logo-ybm-white.png') }}" alt="PeTIK"></div><span class="tb-label">Panel Asatidz</span></div>
+  <div class="tb-right">
+    <button class="bell-btn" id="bellBtn" title="Permohonan menunggu" onclick="bukaMenunggu()">
+      🔔
+      <span class="bell-badge" id="bellBadge" style="display:none">0</span>
+    </button>
+    <div class="tb-user"><b>{{ session.nama }}</b><span>Asatidz</span></div>
+    <a href="{{ url_for('logout') }}" class="tb-logout">Keluar</a>
+  </div>
+</div>
+
+<div class="flash-wrap">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+{% endwith %}
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-avatar">{{ (session.nama.split()[0][0] ~ (session.nama.split()[1][0] if session.nama.split()|length > 1 else ''))|upper }}</div>
+    <div>
+      <h1>{{ session.nama }}</h1>
+      <p>Tinjau dan proses permohonan izin dari mahasantri.</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat wait"><div class="stat-ic">⏳</div><div class="stat-num">{{ stats.total_menunggu }}</div><div class="stat-label">Menunggu Persetujuan</div></div>
+    <div class="stat ok"><div class="stat-ic">✅</div><div class="stat-num">{{ stats.total_disetujui }}</div><div class="stat-label">Telah Disetujui</div></div>
+    <div class="stat no"><div class="stat-ic">✕</div><div class="stat-num">{{ stats.total_ditolak }}</div><div class="stat-label">Ditolak</div></div>
+  </div>
+
+  <div class="section-title">⏳ Permohonan Masuk <span class="count">{{ menunggu_list|length }}</span></div>
+  <div class="list">
+    {% for p in menunggu_list %}
+    <div class="req-card" style="animation-delay:{{ loop.index0 * 0.05 }}s">
+      <div class="req-top">
+        <div class="req-avatar">{{ (p.nama_mahasantri.split()[0][0] ~ (p.nama_mahasantri.split()[1][0] if p.nama_mahasantri.split()|length > 1 else ''))|upper }}</div>
+        <div><div class="req-name">{{ p.nama_mahasantri }}</div><div class="req-sub">Kamar {{ p.kamar or '-' }} · {{ p.nis_nip or '-' }} · {{ p.kode_izin }}</div></div>
+      </div>
+      <div class="req-detail">
+        <div><span class="lbl">Tujuan:</span> <b>{{ p.tujuan }}</b></div>
+        <div><span class="lbl">Keperluan:</span> {{ p.keperluan }}</div>
+        <div><span class="lbl">Keluar:</span> <b>{{ p.tanggal_keluar }} {{ p.jam_keluar }}</b> &nbsp;→&nbsp; <span class="lbl">Kembali:</span> <b>{{ p.tanggal_kembali }} {{ p.jam_kembali }}</b></div>
+      </div>
+      <form method="POST" action="{{ url_for('proses_izin', izin_id=p.id) }}" class="req-actions">
+        <input type="text" name="catatan" placeholder="Catatan (opsional)...">
+        <button type="submit" name="aksi" value="disetujui" class="btn btn-ok">✓ Setujui</button>
+        <button type="submit" name="aksi" value="ditolak" class="btn btn-no">✕ Tolak</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-ic">✅</div>
+      <div class="empty-title">Semua permohonan sudah diproses</div>
+      <div class="empty-desc">Tidak ada permohonan izin yang menunggu persetujuan saat ini.</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="section-title">🗂️ Riwayat Diproses</div>
+  <div class="hist">
+    {% for p in riwayat_list %}
+    <div class="hist-card {{ 'late-row' if is_terlambat(p) else '' }}" style="animation-delay:{{ loop.index0 * 0.04 }}s">
+      <div class="hist-avatar">{{ (p.nama_mahasantri.split()[0][0])|upper }}</div>
+      <div class="hist-info">
+        <div class="hist-name">{{ p.nama_mahasantri }}</div>
+        <div class="hist-meta">{{ p.tujuan }} · {{ p.tanggal_keluar }}</div>
+      </div>
+      {% if is_terlambat(p) %}<span class="pill late">⚠️ Belum Kembali (Telat)</span>
+      {% else %}<span class="pill {{ p.status }}">{{ {'disetujui':'✓ Disetujui','ditolak':'✕ Ditolak','sudah_kembali':'🏠 Sudah Kembali','menunggu':'⏳ Menunggu'}[p.status] }}</span>{% endif %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-ic">🗂️</div>
+      <div class="empty-title">Belum ada riwayat</div>
+      <div class="empty-desc">Permohonan yang sudah Anda setujui atau tolak akan tampil di sini.</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+
+  // Toast: tambah progress bar & auto-dismiss halus
+  document.querySelectorAll('.flash').forEach(f=>{
+    const bar=document.createElement('div'); bar.className='toast-bar'; f.appendChild(bar);
+    setTimeout(()=>{f.style.transition='.45s cubic-bezier(.4,0,.2,1)';f.style.opacity='0';f.style.transform='translateX(40px)';setTimeout(()=>f.remove(),450);},4000);
+  });
+
+  setTimeout(()=>document.querySelectorAll('.flash').forEach(f=>{f.style.transition='.4s';f.style.opacity='0';setTimeout(()=>f.remove(),400)}),4000);
+
+  // ============================================================
+  // NOTIFIKASI PERMOHONAN BARU (badge + auto-refresh + suara + notif browser)
+  // ============================================================
+  const NOTIF = {
+    last: {{ stats.total_menunggu }},   // jumlah awal saat halaman dimuat
+    badge: document.getElementById('bellBadge'),
+    bell: document.getElementById('bellBtn')
+  };
+
+  // Tampilkan badge awal
+  setBadge(NOTIF.last);
+
+  function setBadge(n){
+    if(n > 0){
+      NOTIF.badge.textContent = n > 99 ? '99+' : n;
+      NOTIF.badge.style.display = 'flex';
+      NOTIF.badge.classList.add('pulse');
+    } else {
+      NOTIF.badge.style.display = 'none';
+      NOTIF.badge.classList.remove('pulse');
+    }
+  }
+
+  // Bunyi "ding" pakai Web Audio (tanpa file mp3)
+  function bunyiDing(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+      o.start(); o.stop(ctx.currentTime + 0.5);
+      // nada kedua
+      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o2.connect(g2); g2.connect(ctx.destination);
+      o2.type='sine'; o2.frequency.value=1175;
+      g2.gain.setValueAtTime(0.0001, ctx.currentTime+0.15);
+      g2.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime+0.17);
+      g2.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.6);
+      o2.start(ctx.currentTime+0.15); o2.stop(ctx.currentTime+0.6);
+    }catch(e){}
+  }
+
+  // Minta izin notifikasi browser sekali
+  if('Notification' in window && Notification.permission === 'default'){
+    Notification.requestPermission();
+  }
+
+  function notifBrowser(data){
+    if('Notification' in window && Notification.permission === 'granted'){
+      const nama = data.terbaru && data.terbaru[0] ? data.terbaru[0].nama_mahasantri : 'Mahasantri';
+      const n = new Notification('🔔 Permohonan Izin Baru', {
+        body: `${nama} mengajukan izin keluar. Total ${data.total} menunggu persetujuan.`,
+        icon: '{{ url_for("static", filename="img/favicon.png") }}',
+        tag: 'izin-baru'
+      });
+      n.onclick = ()=>{ window.focus(); n.close(); };
+    }
+  }
+
+  function aksiBaru(data){
+    bunyiDing();
+    NOTIF.bell.classList.add('ring');
+    setTimeout(()=>NOTIF.bell.classList.remove('ring'), 700);
+    notifBrowser(data);
+    // toast di halaman
+    tampilToast(`🔔 Permohonan baru dari ${data.terbaru[0] ? data.terbaru[0].nama_mahasantri : 'mahasantri'}`);
+  }
+
+  function tampilToast(pesan){
+    let wrap = document.querySelector('.flash-wrap');
+    if(!wrap){ wrap=document.createElement('div'); wrap.className='flash-wrap'; document.body.appendChild(wrap); }
+    const t=document.createElement('div');
+    t.className='flash info';
+    t.textContent=pesan;
+    const bar=document.createElement('div'); bar.className='toast-bar'; t.appendChild(bar);
+    wrap.appendChild(t);
+    setTimeout(()=>{t.style.transition='.45s';t.style.opacity='0';t.style.transform='translateX(40px)';setTimeout(()=>t.remove(),450);},5000);
+  }
+
+  // Polling tiap 10 detik
+  async function cekMenunggu(){
+    try{
+      const res = await fetch('/api/asatidz/menunggu');
+      const data = await res.json();
+      if(!data.success) return;
+      if(data.total > NOTIF.last){
+        aksiBaru(data);            // ada permohonan baru!
+      }
+      NOTIF.last = data.total;
+      setBadge(data.total);
+      // perbarui angka di kartu statistik & judul section jika ada
+      const statWait = document.querySelector('.stat.wait .stat-num');
+      if(statWait) statWait.textContent = data.total;
+      // perbarui judul tab
+      document.title = data.total>0 ? `(${data.total}) Beranda Asatidz | PeTIK Izin` : 'Beranda Asatidz | PeTIK Izin';
+    }catch(e){}
+  }
+  setInterval(cekMenunggu, 10000);
+
+  function bukaMenunggu(){
+    const sec = document.querySelector('.section-title');
+    if(sec) sec.scrollIntoView({behavior:'smooth'});
+  }
+</script>
+<footer class="app-footer">
+  <span><b>PeTIK Jombang</b> &middot; Yayasan Baitul Maal PLN</span>
+  <span class="foot-sep">|</span>
+  <span><b style="color:var(--teal,#00C2CB)">PeTIK Izin</b> — Sistem Perizinan Pondok</span>
+</footer>
+</body>
+</html>
